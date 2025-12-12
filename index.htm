@@ -1,0 +1,535 @@
+<!-- Scene 5: The Convergence -->
+<section id="scene-5" class="scene s5-scene" aria-labelledby="s5-title" tabindex="0" role="region">
+    <!-- Visual wrapper -->
+    <div class="s5-bg-layer s5-fog"></div>
+    <div class="s5-container">
+        <header class="s5-header">
+            <h2 id="s5-title"><img src="https://images.cooltext.com/5743779.png" width="586" height="93" alt="JAHINVEGAS" /></h2>
+            <p class="s5-sub"><img src="https://images.cooltext.com/5743781.png" width="500" height="36" alt="Everything you chose funnels here. Choose carefully.  " /></p>
+        </header>
+
+        <!-- Canvas / Core -->
+        <div class="s5-stage" aria-hidden="false">
+            <canvas id="s5-canvas" class="s5-canvas" width="1600" height="900" role="img" aria-label="Converging particles visualization"></canvas>
+
+            <!-- Core UI -->
+            <div class="s5-core-ui" role="group" aria-label="Core controls">
+                <div class="s5-core-readout" id="s5-core-readout">Core: Idle</div>
+
+                <!-- Audio activation is required by browsers -->
+                <button id="s5-activate-audio" class="s5-btn">Activate Audio</button>
+
+                <!-- Calibrate: slider adjusts attractor strength and filter -->
+                <label class="s5-control">
+                    <span>Calibrate</span>
+                    <input id="s5-calibrate" type="range" min="0" max="100" value="50" aria-label="Calibration slider">
+                </label>
+
+                <!-- Branching choices -->
+                <div class="s5-choices" role="radiogroup" aria-label="Convergence choices">
+                    <button class="s5-choice s5-choice-merge" data-choice="merge">Merge with Core</button>
+                    <button class="s5-choice s5-choice-diverge" data-choice="diverge">Diverge</button>
+                </div>
+            </div>
+        </div>
+
+        <footer class="s5-footer">
+            <small>Scene 5 — Persistent choice saved to <code>portal_choice</code></small>
+        </footer>
+    </div>
+</section>
+
+<style>
+    /* Scene 5 styles (namespaced with s5-) - integrate into global stylesheet or keep inline */
+
+    /* Basic scene layout */
+    .s5-scene {
+        position: relative;
+        width: 100%;
+        min-height: 80vh;
+        color: #e6f7ff;
+        font-family: 'Inter', system-ui, sans-serif;
+        overflow: hidden;
+    }
+
+    .s5-bg-layer.s5-fog {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(ellipse at center, rgba(20, 30, 40, 0.6), rgba(4, 6, 10, 0.95));
+        pointer-events: none;
+        mix-blend-mode: screen;
+        z-index: 0;
+    }
+
+    /* Container and header */
+    .s5-container {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 24px;
+        gap: 16px;
+    }
+
+    .s5-header {
+        text-align: center;
+        text-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+    }
+
+    .s5-sub {
+        color: #9fd6ff;
+        margin-top: -6px;
+        font-size: .95rem;
+    }
+
+    /* Stage & Canvas */
+    .s5-stage {
+        width: 100%;
+        max-width: 1400px;
+        aspect-ratio: 16/9;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .s5-canvas {
+        width: 100%;
+        height: 100%;
+        border-radius: 12px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), inset 0 0 120px rgba(70, 160, 255, 0.03);
+        background: linear-gradient(180deg, rgba(2, 6, 12, 0.7), rgba(0, 0, 0, 0.9));
+    }
+
+    /* Core UI box */
+    .s5-core-ui {
+        position: absolute;
+        right: 24px;
+        bottom: 24px;
+        width: 320px;
+        padding: 12px;
+        background: linear-gradient(135deg, rgba(10, 16, 26, 0.6), rgba(2, 6, 12, 0.35));
+        border: 1px solid rgba(120, 200, 255, 0.08);
+        border-radius: 10px;
+        backdrop-filter: blur(6px);
+        color: #cfefff;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .s5-core-readout {
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        color: #dff6ff;
+    }
+
+    .s5-btn {
+        padding: 8px 12px;
+        background: linear-gradient(90deg, #6dd7ff33, #00b4ff22);
+        border: 1px solid rgba(120, 200, 255, 0.18);
+        color: #eafcff;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+
+    .s5-btn:focus {
+        outline: 2px solid rgba(140, 220, 255, 0.25);
+    }
+
+    /* Controls */
+    .s5-control {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: .9rem;
+        color: #bfeaff;
+    }
+
+    .s5-control input[type="range"] {
+        width: 100%;
+    }
+
+    /* Choices */
+    .s5-choices {
+        display: flex;
+        gap: 8px;
+        justify-content: space-between;
+    }
+
+    .s5-choice {
+        flex: 1;
+        padding: 10px 8px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.01));
+        color: #e6fbff;
+        cursor: pointer;
+        transition: transform .14s ease, box-shadow .14s ease;
+    }
+
+    .s5-choice:active {
+        transform: translateY(1px)
+    }
+
+    .s5-choice.s5-selected {
+        box-shadow: 0 8px 30px rgba(0, 180, 255, 0.12);
+        transform: translateY(-3px);
+        border-color: rgba(0, 180, 255, 0.28);
+    }
+
+    /* Footer */
+    .s5-footer {
+        margin-top: 8px;
+        color: rgba(200, 240, 255, 0.6);
+        font-size: .8rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+        .s5-core-ui {
+            position: static;
+            width: 100%;
+            margin-top: 12px;
+        }
+
+        .s5-stage {
+            aspect-ratio: 4/3;
+        }
+    }
+</style>
+
+<script>
+    /*
+ Scene 5 script - self-contained, namespaced to avoid collisions.
+ - Creates a particle system on a canvas, uses WebAudio Analyser to drive energy.
+ - Requires user gesture to start audio; fallback to visuals-only if disabled.
+ - Saves user's choice to localStorage key 'portal_choice'.
+*/
+
+    // IIFE to avoid leaking variables
+    (function() {
+        // DOM references
+        const section = document.getElementById('scene-5');
+        if (!section) return; // nothing to init
+
+        const canvas = document.getElementById('s5-canvas');
+        const activateBtn = document.getElementById('s5-activate-audio');
+        const calibrate = document.getElementById('s5-calibrate');
+        const readout = document.getElementById('s5-core-readout');
+        const choices = Array.from(section.querySelectorAll('.s5-choice'));
+
+        // Canvas setup
+        const ctx = canvas.getContext('2d', {
+            alpha: true
+        });
+        let width = canvas.width;
+        let height = canvas.height;
+
+        function resize() {
+            // keep canvas resolution sharp
+            const rect = canvas.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            width = Math.floor(rect.width * dpr);
+            height = Math.floor(rect.height * dpr);
+            canvas.width = width;
+            canvas.height = height;
+            canvas.style.width = rect.width + 'px';
+            canvas.style.height = rect.height + 'px';
+        }
+        window.addEventListener('resize', resize);
+        requestAnimationFrame(resize);
+
+        // Particle system
+        const PARTICLE_COUNT = 600;
+        const particles = [];
+
+        function rand(min, max) {
+            return Math.random() * (max - min) + min;
+        }
+        for (let i = 0; i < PARTICLE_COUNT; i++) {
+            particles.push({
+                x: rand(0, width),
+                y: rand(0, height),
+                vx: rand(-0.2, 0.2),
+                vy: rand(-0.2, 0.2),
+                size: rand(0.6, 2.2),
+                hue: rand(180, 220),
+                energy: 0
+            });
+        }
+
+        // Attractor (the Core) in canvas coordinates (center)
+        let attractor = {
+            x: () => width / 2,
+            y: () => height / 2,
+            strength: 0.5
+        };
+
+        // Audio setup (lazy)
+        let audioCtx = null;
+        let analyser = null;
+        let dataArray = null;
+        let audioRunning = false;
+        let sourceNode = null;
+        let filterNode = null;
+        let gainNode = null;
+
+        // Create a simple oscillator audiochain as default
+        function initAudio() {
+            if (audioCtx) return;
+            audioCtx = new(window.AudioContext || window.webkitAudioContext)();
+
+            analyser = audioCtx.createAnalyser();
+            analyser.fftSize = 2048;
+            dataArray = new Uint8Array(analyser.frequencyBinCount);
+
+            // gentle ambient oscillator + subtle noise (white) via ScriptProcessor fallback
+            const o1 = audioCtx.createOscillator();
+            o1.type = 'sine';
+            o1.frequency.value = 48; // low drone
+
+            const o2 = audioCtx.createOscillator();
+            o2.type = 'triangle';
+            o2.frequency.value = 110; // harmonic
+
+            gainNode = audioCtx.createGain();
+            gainNode.gain.value = 0.08; // safe default level
+
+            filterNode = audioCtx.createBiquadFilter();
+            filterNode.type = 'lowpass';
+            filterNode.frequency.value = 1200; // will be modulated by calibrate
+
+            // mixing
+            o1.connect(gainNode);
+            o2.connect(gainNode);
+            gainNode.connect(filterNode);
+            filterNode.connect(analyser);
+            analyser.connect(audioCtx.destination);
+
+            o1.start();
+            o2.start();
+
+            sourceNode = {
+                o1,
+                o2
+            }; // store for potential cleanup
+            audioRunning = true;
+        }
+
+        // Activate audio button logic (must be user gesture)
+        activateBtn.addEventListener('click', async () => {
+            try {
+                initAudio();
+                if (audioCtx.state === 'suspended') {
+                    await audioCtx.resume();
+                }
+                activateBtn.disabled = true;
+                activateBtn.textContent = 'Audio Active';
+                readout.textContent = 'Core: Listening';
+            } catch (err) {
+                console.warn('Audio activation failed:', err);
+                readout.textContent = 'Audio: unavailable';
+            }
+        });
+
+        // Calibrate slider: map to attractor strength and filter cutoff
+        function updateCalibrate(value) {
+            const normalized = value / 100;
+            attractor.strength = 0.2 + normalized * 2.0; // attractor force
+            if (filterNode) {
+                // map slider to lowpass freq with perceptual curve
+                const freq = 300 + Math.pow(normalized, 1.3) * 4000;
+                filterNode.frequency.setTargetAtTime(freq, audioCtx.currentTime || 0, 0.02);
+            }
+            // visual readout
+            readout.textContent = `Core: ${Math.round(normalized * 100)}% calibrated`;
+        }
+        calibrate.addEventListener('input', (e) => updateCalibrate(+e.target.value));
+        // initial calibrate readout
+        updateCalibrate(+calibrate.value);
+
+        // Branching choices persistence
+        const CHOICE_KEY = 'portal_choice';
+
+        function setChoice(choice) {
+            localStorage.setItem(CHOICE_KEY, choice);
+            choices.forEach(btn => {
+                btn.classList.toggle('s5-selected', btn.dataset.choice === choice);
+                btn.setAttribute('aria-pressed', btn.dataset.choice === choice ? 'true' : 'false');
+            });
+            // Provide immediate feedback
+            readout.textContent = `Choice saved: ${choice}`;
+            // subtle visual feedback
+            flashCore(choice === 'merge' ? 1.2 : 0.7);
+        }
+
+        choices.forEach(btn => {
+            btn.addEventListener('click', () => {
+                setChoice(btn.dataset.choice);
+            });
+        });
+
+        // Restore previous choice if exists
+        const prev = localStorage.getItem(CHOICE_KEY);
+        if (prev) {
+            setChoice(prev);
+        }
+
+        // Animation loop & audio-reactive behavior
+        let lastTime = performance.now();
+
+        function animate(now) {
+            const dt = Math.min(50, now - lastTime) / 1000;
+            lastTime = now;
+
+            // get audio energy (0..1)
+            let energy = 0;
+            if (analyser && dataArray) {
+                analyser.getByteFrequencyData(dataArray);
+                // compute low-band energy (bass)
+                const bandEnd = Math.floor(dataArray.length * 0.12); // low 12% of spectrum
+                let sum = 0;
+                for (let i = 0; i < bandEnd; i++) sum += dataArray[i];
+                energy = (sum / bandEnd) / 255; // normalized 0..1
+            }
+
+            // clear with slight alpha to create trailing effect
+            ctx.fillStyle = 'rgba(1,4,10,0.18)';
+            ctx.fillRect(0, 0, width, height);
+
+            // central glow that pulses with energy
+            const cx = attractor.x(),
+                cy = attractor.y();
+            const baseRadius = Math.min(width, height) * 0.07;
+            const pulse = baseRadius * (1 + energy * 2.4);
+            drawCoreGlow(cx, cy, pulse, energy);
+
+            // update & draw particles
+            for (let p of particles) {
+                // compute vector to attractor
+                const dx = cx - p.x;
+                const dy = cy - p.y;
+                const dist = Math.max(1, Math.hypot(dx, dy));
+                // acceleration towards attractor scaled by strength and affected by energy
+                const acc = (attractor.strength * (0.002 + energy * 0.08)) / dist;
+                p.vx += dx * acc * dt * 60;
+                p.vy += dy * acc * dt * 60;
+
+                // small random motion & dampening
+                p.vx *= 0.985;
+                p.vy *= 0.985;
+                p.x += p.vx;
+                p.y += p.vy;
+
+                // wrap edges subtly
+                if (p.x < -50) p.x = width + 50;
+                if (p.x > width + 50) p.x = -50;
+                if (p.y < -50) p.y = height + 50;
+                if (p.y > height + 50) p.y = -50;
+
+                // particle color influenced by energy
+                const size = p.size * (1 + energy * 2.0);
+                const hue = p.hue + energy * 40;
+                drawParticle(p.x, p.y, size, hue, energy);
+            }
+
+            // subtle "sky flash" when energy crosses threshold
+            if (energy > 0.55) {
+                screenFlash(0.18 + energy * 0.28);
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        // Helper: draw particle
+        function drawParticle(x, y, size, hue, energy) {
+            const g = ctx.createRadialGradient(x, y, 0, x, y, size * 5);
+            const alpha = 0.06 + energy * 0.24;
+            g.addColorStop(0, `rgba(180,240,255,${0.7 + energy * 0.3})`);
+            g.addColorStop(0.35, `rgba(${Math.floor(hue)},${200},255,${0.08 + energy * 0.15})`);
+            g.addColorStop(1, `rgba(0,10,15,0)`);
+            ctx.beginPath();
+            ctx.fillStyle = g;
+            ctx.arc(x, y, Math.max(1, size + energy * 3), 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // Helper: draw central glow
+        function drawCoreGlow(x, y, r, energy) {
+            const grd = ctx.createRadialGradient(x, y, 0, x, y, r * 1.8);
+            grd.addColorStop(0, `rgba(50,200,255,${0.8 + energy * 0.4})`);
+            grd.addColorStop(0.25, `rgba(50,140,220,${0.28 + energy * 0.4})`);
+            grd.addColorStop(1, `rgba(0,0,0,0)`);
+            ctx.beginPath();
+            ctx.fillStyle = grd;
+            ctx.arc(x, y, r * 1.4, 0, Math.PI * 2);
+            ctx.fill();
+
+            // subtle ring
+            ctx.beginPath();
+            ctx.strokeStyle = `rgba(120,220,255,${0.06 + energy * 0.12})`;
+            ctx.lineWidth = 2 + energy * 5;
+            ctx.arc(x, y, r * 0.7, 0, Math.PI * 2);
+            ctx.stroke();
+        }
+
+        // transient screen flash (adds a quick overlay)
+        let flashAlpha = 0;
+
+        function screenFlash(amount) {
+            flashAlpha = Math.max(flashAlpha, amount);
+            // draw overlay immediately (will fade next frame)
+            ctx.fillStyle = `rgba(240,255,255,${flashAlpha * 0.18})`;
+            ctx.fillRect(0, 0, width, height);
+            // schedule fade
+            setTimeout(() => {
+                flashAlpha = Math.max(0, flashAlpha - 0.18);
+            }, 80);
+        }
+
+        // small core flash to signal choice feedback
+        function flashCore(multiplier = 1.0) {
+            const prev = attractor.strength;
+            attractor.strength = prev * (1 + 0.6 * multiplier);
+            setTimeout(() => attractor.strength = prev, 350);
+        }
+
+        // Start animation after small delay / size calc
+        requestAnimationFrame(() => {
+            resize();
+            requestAnimationFrame(animate);
+        });
+
+        // Accessibility: keyboard activation for choices
+        choices.forEach(btn => {
+            btn.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    btn.click();
+                }
+            });
+        });
+
+        // Optional: expose API for outer app to read the choice
+        window.S5Scene = window.S5Scene || {};
+        window.S5Scene.getChoice = () => localStorage.getItem(CHOICE_KEY);
+        window.S5Scene.setChoice = setChoice;
+
+        // Clean-up when section removed (optional)
+        function destroy() {
+            window.removeEventListener('resize', resize);
+            // stop oscillators gracefully
+            if (sourceNode && sourceNode.o1) {
+                try {
+                    sourceNode.o1.stop();
+                    sourceNode.o2.stop();
+                } catch (e) {}
+            }
+            audioCtx = null;
+        }
+        // If your page framework uses removal events, call destroy() accordingly.
+
+    })();
+</script>
